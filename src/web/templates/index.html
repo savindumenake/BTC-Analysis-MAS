@@ -274,19 +274,31 @@
 
     async function runLiveScan() {
       const btn = document.getElementById("btnScan");
+      if (btn.disabled) return;
       btn.textContent = "⏳ Scanning Live Binance...";
       btn.disabled = true;
+      const tradeBtn = document.getElementById("btnDemo");
+      tradeBtn.disabled = true;
       try {
         const res = await fetch("/api/v1/scan?fetch_live=true&send_telegram=false", { method: "POST" });
+        if (!res.ok) {
+          const error = await res.json().catch(() => ({}));
+          throw new Error(error.detail || "HTTP " + res.status);
+        }
         appState = await res.json();
+        if (appState.symbols_scanned?.length && !appState.symbols_scanned.includes(currentSymbol)) currentSymbol = appState.symbols_scanned[0];
         renderAll();
         await syncLiveBinanceKlinesAndConnectStream();
         showToast("✅ Live Binance Multi-Horizon AI Scan Completed!");
       } catch (err) {
-        showToast(`Scan failed: ${err.message}`);
+        console.error("Live scan failed:", err);
+        // Preserve any previous successful scan when the live feed is unavailable.
+        if (!appState) await loadState(false);
+        showToast("Scan failed: " + err.message + ". Use Live Rescan to retry.");
       } finally {
         btn.textContent = "🔄 Live Rescan (Binance)";
         btn.disabled = false;
+        tradeBtn.disabled = false;
       }
     }
 
@@ -852,7 +864,7 @@
       tvChartInstance.timeScale().fitContent();
     }
 
-    window.addEventListener("DOMContentLoaded", () => loadState(false));
+    window.addEventListener("DOMContentLoaded", () => runLiveScan(), { once: true });
   </script>
 </body>
 </html>
