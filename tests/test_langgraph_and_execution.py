@@ -45,6 +45,18 @@ def test_langgraph_orchestrator_end_to_end(tmp_path, monkeypatch):
     assert "ml_shap" in res["agent_reports"]
     assert "sentiment" in res["agent_reports"]
     assert "debate" in res["agent_reports"]
+    trace = res["mas_trace"]
+    assert trace["coordination"] == "centralized_sequential"
+    assert trace["communication"] == "shared_graph_state"
+    events = trace["events"]
+    assert [event["node"] for event in events] == [
+        "feature_prep", "pattern_structure", "ml_shap",
+        "sentiment_cooldown", "debate_memory", "risk_and_veto_gate",
+    ]
+    assert [event["sequence"] for event in events] == list(range(1, 7))
+    assert all(event["duration_ms"] >= 0 and event["status"] == "completed" for event in events)
+    assert any(i["source"] == "pattern_structure" and "pattern_report" in i["fields"] for i in events[2]["inputs"])
+    assert "final_decision" in events[-1]["outputs"]
 
 
 def test_paper_executor_lifecycle_and_horizon_isolation():

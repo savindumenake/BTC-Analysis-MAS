@@ -1,5 +1,7 @@
 import asyncio
 import sys
+from time import perf_counter
+from uuid import uuid4
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional, TypedDict
@@ -27,6 +29,8 @@ class TradingGraphState(TypedDict, total=False):
     use_llm_debate: bool
     account_balance_usdt: float
     auto_log_to_db: bool
+
+    execution_trace: List[Dict[str, Any]]
 
     # Enriched data & intermediate agent outputs
     feat_df: pd.DataFrame
@@ -271,14 +275,33 @@ class LangGraphTradingOrchestrator:
             "final_decision": decision,
         }
 
+    def _trace_node(self, name, handler, inputs):
+        """Record completed node work and declared shared-state dependencies per run."""
+        def execute(state):
+            started = perf_counter()
+            output = handler(state)
+            event = {
+                "sequence": len(state.get("execution_trace", [])) + 1,
+                "node": name,
+                "status": "completed",
+                "duration_ms": round((perf_counter() - started) * 1000, 3),
+                "inputs": [
+                    {"source": source, "fields": [key for key in keys if key in state]}
+                    for source, keys in inputs
+                ],
+                "outputs": sorted(output.keys()),
+            }
+            return {**output, "execution_trace": [*state.get("execution_trace", []), event]}
+        return execute
+
     def _build_compiled_graph(self):
         workflow = StateGraph(TradingGraphState)
-        workflow.add_node("feature_prep", self._feature_prep_node)
-        workflow.add_node("pattern_structure", self._pattern_structure_node)
-        workflow.add_node("ml_shap", self._ml_shap_node)
-        workflow.add_node("sentiment_cooldown", self._sentiment_cooldown_node)
-        workflow.add_node("debate_memory", self._debate_memory_node)
-        workflow.add_node("risk_and_veto_gate", self._risk_and_veto_gate_node)
+        workflow.add_node("feature_prep", self._trace_node("feature_prep", self._feature_prep_node, [("market_input", ["df"])]))
+        workflow.add_node("pattern_structure", self._trace_node("pattern_structure", self._pattern_structure_node, [("feature_prep", ["feat_df"]), ("market_input", ["htf_df"])]))
+        workflow.add_node("ml_shap", self._trace_node("ml_shap", self._ml_shap_node, [("feature_prep", ["feat_df"]), ("pattern_structure", ["pattern_report"])]))
+        workflow.add_node("sentiment_cooldown", self._trace_node("sentiment_cooldown", self._sentiment_cooldown_node, [("ml_shap", ["evaluated_bias"]), ("feature_prep", ["feat_df"]), ("market_input", ["microstructure", "external_news_sentiment", "news_shock_flag"])]))
+        workflow.add_node("debate_memory", self._trace_node("debate_memory", self._debate_memory_node, [("pattern_structure", ["pattern_report"]), ("ml_shap", ["ml_report", "evaluated_bias"]), ("sentiment_cooldown", ["sentiment_report"])]))
+        workflow.add_node("risk_and_veto_gate", self._trace_node("risk_and_veto_gate", self._risk_and_veto_gate_node, [("feature_prep", ["latest_close", "latest_atr"]), ("pattern_structure", ["pattern_report"]), ("ml_shap", ["ml_report", "evaluated_bias", "pattern_score", "ml_score"]), ("sentiment_cooldown", ["sentiment_report", "sentiment_score"]), ("debate_memory", ["debate_report", "debate_score"])]))
 
         workflow.add_edge(START, "feature_prep")
         workflow.add_edge("feature_prep", "pattern_structure")
@@ -315,8 +338,16 @@ class LangGraphTradingOrchestrator:
             "account_balance_usdt": account_balance_usdt,
             "auto_log_to_db": auto_log_to_db,
         }
+        initial_state["execution_trace"] = []
         final_state = self.graph.invoke(initial_state)
-        return final_state["final_decision"]
+        decision = final_state["final_decision"]
+        decision["mas_trace"] = {
+            "run_id": uuid4().hex,
+            "coordination": "centralized_sequential",
+            "communication": "shared_graph_state",
+            "events": final_state["execution_trace"],
+        }
+        return decision
 
 
 async def _demo_graph():

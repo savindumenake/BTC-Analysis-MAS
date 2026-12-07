@@ -24,7 +24,7 @@
   <!-- Header -->
   <header class="glass rounded-2xl px-6 py-4 flex flex-wrap items-center justify-between gap-4">
     <div class="flex items-center gap-4">
-      <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-400 to-cyan-500 flex items-center justify-center text-slate-950 font-black text-xl shadow-lg">NP</div>
+      <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-400 to-cyan-500 flex items-center justify-center text-slate-950 font-black text-xl shadow-lg">BTC</div>
       <div>
         <div class="flex items-center gap-2.5">
           <h1 class="text-lg font-extrabold tracking-tight text-white">BTC ANALYSIS MAS</h1>
@@ -39,10 +39,6 @@
     </div>
 
     <div class="flex flex-wrap items-center gap-3">
-      <div class="flex items-center bg-slate-900 p-1 rounded-xl border border-slate-800">
-        <button id="btnFree" onclick="setVipMode(false)" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition">🔓 Free Member</button>
-        <button id="btnVip" onclick="setVipMode(true)" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-gradient-to-r from-amber-400 to-emerald-400 text-slate-950 shadow transition">👑 VIP Institutional</button>
-      </div>
       <button id="btnScan" onclick="runLiveScan()" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">🔄 Live Rescan (Binance)</button>
       <button id="btnDemo" onclick="dispatchDemoTrade()" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-lg transition">⚡ Paper Trade</button>
       <a href="/docs" target="_blank" class="px-3 py-2 rounded-xl text-xs mono bg-slate-900 text-slate-400 hover:text-white border border-slate-800">API /docs ↗</a>
@@ -143,6 +139,13 @@
       </div>
     </div>
   </div>
+
+  <section class="glass rounded-2xl p-5 space-y-3" aria-label="Agent execution monitor">
+    <h3 class="text-sm font-extrabold uppercase tracking-wider text-white">Agent Execution &amp; Communication Monitor</h3>
+    <p class="text-xs text-slate-400">Observed completed nodes, with declared shared-state dependencies. Centralized sequential coordination; not peer-to-peer messaging.</p>
+    <div id="masTraceSummary" class="text-xs mono text-cyan-300">Run a new scan to capture an execution trace.</div>
+    <div id="masTraceEvents" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3"></div>
+  </section>
 
   <!-- Active Trades Table -->
   <div class="glass rounded-2xl p-5 space-y-3">
@@ -345,12 +348,39 @@
       }
     }
 
+    function renderMasTrace(trace) {
+      const summary = document.getElementById("masTraceSummary");
+      const container = document.getElementById("masTraceEvents");
+      container.replaceChildren();
+      if (!trace || !Array.isArray(trace.events)) {
+        summary.textContent = "Run a new scan to capture an execution trace.";
+        return;
+      }
+      summary.textContent = trace.events.length + " completed nodes | Run " + trace.run_id;
+      for (const event of trace.events) {
+        const card = document.createElement("div");
+        card.className = "rounded-xl border border-slate-700 bg-slate-900/60 p-3 space-y-2";
+        const title = document.createElement("div");
+        title.className = "font-semibold text-sm text-emerald-300";
+        title.textContent = event.sequence + ". " + event.node.replaceAll("_", " ") + " | " + event.duration_ms + " ms";
+        const inputs = document.createElement("p");
+        inputs.className = "text-xs text-slate-300 break-words";
+        inputs.textContent = "Inputs: " + event.inputs.map(i => i.source + " (" + i.fields.join(", ") + ")").join("; ");
+        const outputs = document.createElement("p");
+        outputs.className = "text-xs text-slate-400 break-words";
+        outputs.textContent = "Outputs: " + event.outputs.join(", ");
+        card.append(title, inputs, outputs);
+        container.append(card);
+      }
+    }
+
     function renderAll() {
       if (!appState) return;
       const horizonsPerf = appState.isolated_performance?.horizons || {};
       const rollup = appState.isolated_performance?.portfolio_Rollup || {};
       const hPerf = horizonsPerf[currentHorizon] || {};
       const sig = appState.signals_by_horizon?.[currentHorizon]?.[currentSymbol] || {};
+      renderMasTrace(sig.mas_trace);
       const comp = sig.component_scores || {};
       const rp = sig.risk_plan || {};
       const reports = sig.agent_reports || {};
