@@ -19,6 +19,7 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from src.core.live_scanner import LiveMultiHorizonScanner
+from src.core.mas_lab import demonstrate, SCENARIOS
 
 
 app = FastAPI(
@@ -200,6 +201,14 @@ async def serve_saas_terminal():
 # --------------------------------------------------
 # Health
 # --------------------------------------------------
+
+@app.get("/api/v1/mas-lab")
+async def mas_lab(scenario: str = "sensitivity", perturbation: float = Query(0.01, ge=-0.05, le=0.05)):
+    """Run a fictional peer-agent experiment without touching market data or ledgers."""
+    if scenario not in SCENARIOS:
+        raise HTTPException(status_code=400, detail="Unknown scenario")
+    return demonstrate(scenario, perturbation)
+
 
 @app.get("/api/v1/health")
 async def health_check() -> Dict[str, Any]:

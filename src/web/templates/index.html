@@ -144,6 +144,25 @@
     <div id="masTraceEvents" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3"></div>
   </section>
 
+  <section class="glass rounded-2xl p-5 space-y-4" id="masLab">
+    <h3 class="text-lg font-extrabold text-white">MAS Experiment Laboratory</h3>
+    <p class="text-xs text-slate-400">Synthetic peer-agent experiments. Independent of live analysis and paper trading. These simplified models illustrate MAS concepts, not market predictions.</p>
+    <div class="flex flex-wrap items-center gap-3">
+      <select id="labScenario" class="bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm">
+        <option value="agreement">Communication &amp; collective agreement</option>
+        <option value="conflict">Negotiation &amp; disagreement</option>
+        <option value="sensitivity" selected>Butterfly effect – threshold sensitivity</option>
+        <option value="agent_failure">Self-organization – agent failure</option>
+        <option value="adaptation">Adaptation – feedback learning</option>
+      </select>
+      <label class="text-xs">Input change <input id="labDelta" type="number" min="-0.05" max="0.05" step="0.005" value="0.01" class="w-24 bg-slate-900 rounded p-2 border border-slate-700"></label>
+      <button onclick="runMasLab()" class="bg-cyan-700 hover:bg-cyan-600 rounded-lg px-4 py-2 text-sm font-bold">Run experiment</button>
+    </div>
+    <p id="labStatus" class="text-sm text-cyan-300" role="status">Choose an experiment.</p>
+    <div id="labResults" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    <div id="labRounds" class="space-y-2"></div>
+    <details class="text-sm"><summary class="cursor-pointer">Actual proposal and revision messages</summary><pre id="labMessages" class="text-xs whitespace-pre-wrap max-h-80 overflow-auto mt-3"></pre></details>
+  </section>
   <!-- Active Trades Table -->
   <div class="glass rounded-2xl p-5 space-y-3">
     <div class="flex items-center justify-between">
@@ -358,6 +377,52 @@
         card.append(title, inputs, outputs);
         container.append(card);
       }
+    }
+
+    async function runMasLab() {
+      const status = document.getElementById("labStatus");
+      const results = document.getElementById("labResults");
+      const rounds = document.getElementById("labRounds");
+      results.replaceChildren(); rounds.replaceChildren();
+      document.getElementById("labMessages").textContent = "";
+      status.textContent = "Running synthetic experiment...";
+      try {
+        const scenario = document.getElementById("labScenario").value;
+        const perturbation = document.getElementById("labDelta").value;
+        const response = await fetch("/api/v1/mas-lab?" + new URLSearchParams({scenario, perturbation}));
+        if (!response.ok) throw new Error("Experiment failed: HTTP " + response.status);
+        const data = await response.json();
+        const fmt = n => Number(n).toFixed(4);
+        status.textContent = "Decision changed: " + (data.decision_changed ? "Yes" : "No") + " | Collective score delta: " + fmt(data.score_delta);
+        for (const [label, run] of [["Baseline", data.baseline], [data.comparison_kind === "learning_disabled" ? "Without learning" : "Perturbed input", data.comparison]]) {
+          const card = document.createElement("div");
+          card.className = "border border-slate-700 rounded-xl p-4 space-y-2";
+          const heading = document.createElement("h4");
+          heading.className = "font-bold text-cyan-300";
+          heading.textContent = label + " | " + run.decision + " | " + fmt(run.collective);
+          card.append(heading);
+          for (const agent of run.agents) {
+            const row = document.createElement("p");
+            row.className = "text-sm";
+            row.textContent = agent.name + " | belief " + fmt(agent.belief) + " | trust " + fmt(agent.trust) + " | " + (agent.active ? "active" : "offline");
+            card.append(row);
+          }
+          results.append(card);
+        }
+        for (const round of data.baseline.history) {
+          const row = document.createElement("div");
+          row.className = "text-sm border-b border-slate-800 py-2";
+          row.textContent = "Round " + round.round + " | active: " + round.active.join(", ") + " | collective: " + fmt(round.collective) + " | disagreement: " + fmt(round.spread);
+          rounds.append(row);
+        }
+        for (const change of data.baseline.changes) {
+          const row = document.createElement("p");
+          row.className = "text-sm text-amber-300";
+          row.textContent = "Round " + change.round + ": " + change.event + (change.before !== undefined ? " (" + fmt(change.before) + " → " + fmt(change.after) + ")" : "");
+          rounds.append(row);
+        }
+        document.getElementById("labMessages").textContent = data.baseline.messages.map(m => "R" + m.round + " " + m.sender + " → " + m.receiver + " [" + m.type + "] " + fmt(m.value)).join("\n");
+      } catch (err) { status.textContent = err.message; }
     }
 
     function renderAll() {

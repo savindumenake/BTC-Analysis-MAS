@@ -14,7 +14,7 @@ python -m pytest -q
 python -m uvicorn src.api.server:app --host 127.0.0.1 --port 8000
 ```
 
-Open http://127.0.0.1:8000. On a fresh installation, click Live Rescan to initialize public Binance candles. This requires network access and trains missing local models. No exchange credentials are needed. Dashboard CDN assets and live charts also require internet access. Offline synthetic test fixtures are isolated from runtime data; an offline demonstration mode is still planned.
+Open http://127.0.0.1:8000. On a fresh installation, click Live Rescan to initialize public Binance candles. This requires network access and trains missing local models. No exchange credentials are needed. Dashboard CDN assets and live charts also require internet access. Offline synthetic test fixtures are isolated from runtime data. The MAS Experiment Laboratory runs synthetic scenarios without market access; dashboard CDN assets still require internet.
 
 ## Status
 - Source migration and independent Git history complete.
@@ -23,3 +23,9 @@ Open http://127.0.0.1:8000. On a fresh installation, click Live Rescan to initia
 - MAS communication, coordination, negotiation, emergent properties, butterfly effect, self-organization and adaptation remain academic evaluation targets; not all are implemented or validated.
 
 Existing analysis algorithms and dashboard predate the assignment and were reused as standalone copies.
+
+## MAS experiment laboratory
+
+The independent lab uses three peer agents with local beliefs, pairwise proposals and synchronous revision rounds. A read-only GET /api/v1/mas-lab endpoint returns messages, rounds, collective outcomes, active peers and feedback updates. Use the dashboard to compare agreement, conflict, threshold sensitivity, agent failure and adaptation. The aggregate is an emergent collective output in a simplified model; threshold sensitivity is a pedagogical butterfly-effect analogy, not proof of chaos. Agent-failure behavior illustrates local peer reconfiguration, not decentralized operation of the production LangGraph workflow. Adaptation uses fictional outcome feedback. No experiment updates trading decisions, databases or models.
+
+Existing live workflow separately records six actual node completions and declared shared-state dependencies. New lab tests and browser checks are pending local verification.
