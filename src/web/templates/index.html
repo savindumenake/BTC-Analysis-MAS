@@ -15,6 +15,58 @@
     .vip-blur { filter: blur(7px); user-select: none; pointer-events: none; }
     @keyframes pulse-dot { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
     .live-dot { animation: pulse-dot 1.4s infinite; }
+  
+    .mas-section{background:#10151e;border:1px solid #293343;border-radius:20px;padding:clamp(16px,2.3vw,30px);display:grid;gap:20px}
+    .mas-header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+    .mas-header h2{font-size:clamp(21px,2vw,29px);font-weight:750;letter-spacing:-.035em;color:#f1f5f9;margin:5px 0}
+    .mas-header p,.mas-explanation p{font-size:13px;color:#a8b5c6;line-height:1.65}
+    .mas-kicker{font-size:10px;font-weight:750;letter-spacing:.14em;color:#93a8bd}
+    .mas-tag{font-size:11px;color:#c0ccd9;border:1px solid #334155;border-radius:6px;padding:6px 10px}
+    .mas-note{font-size:11px;color:#94a3b8;line-height:1.6}
+    .mas-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px}
+    .mas-metric,.mas-card,.mas-chart{background:#151c28;border:1px solid #2b3749;border-radius:12px;padding:16px;min-width:0}
+    .mas-metric small,.mas-label{display:block;font-size:11px;color:#9eafc3;font-weight:600}
+    .mas-metric strong{display:block;font-size:23px;letter-spacing:-.04em;color:#f1f5f9;margin-top:4px}
+    .mas-flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+    .mas-node{position:relative;background:#131b26;border:1px solid #303e50;border-radius:12px;padding:16px;min-width:0}
+    .mas-node-top{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:11px;color:#a6b4c6}
+    .mas-step{font-size:11px;color:#71d6b3;font-weight:700;letter-spacing:.06em}
+    .mas-node h3{font-size:15px;color:#f1f5f9;font-weight:700;margin:12px 0 5px}
+    .mas-node p{font-size:12px;line-height:1.55;color:#a8b5c6}
+    .mas-node .mas-node-output{color:#78d9b7;margin:12px 0}
+    .mas-node details{border-top:1px solid #2b3749;padding-top:10px}
+    .mas-node summary,.mas-details summary{cursor:pointer;color:#b8c7d9;font-size:12px;font-weight:600}
+    .mas-node details p{overflow-wrap:anywhere;margin-top:8px;font-size:11px}
+    .mas-lab-layout{display:grid;grid-template-columns:minmax(220px,280px) minmax(0,1fr);gap:20px}
+    .mas-controls{background:#121a26;border:1px solid #2b3749;border-radius:14px;padding:16px;align-self:start}
+    .mas-controls h3,.mas-explanation h3{font-size:16px;color:#f1f5f9;font-weight:700;margin-bottom:12px}
+    .mas-choices{display:grid;gap:7px;margin-bottom:20px}
+    .mas-choice{text-align:left;padding:11px 12px;border:1px solid transparent;border-radius:9px;color:#c6d2df;background:#192331;transition:background .15s,border-color .15s}
+    .mas-choice strong{display:block;font-size:13px}.mas-choice small{display:block;font-size:11px;color:#9aadc1;margin-top:3px}
+    .mas-choice[aria-pressed=true]{background:#19332f;border-color:#4b9f87;color:#a7f3d0}
+    .mas-choice:hover{border-color:#6b859c}
+    .mas-input{width:100%;padding:9px 12px;background:#0e1520;border:1px solid #3a495e;border-radius:8px;color:#f1f5f9;margin:6px 0}
+    .mas-input:disabled{opacity:.4}
+    .mas-run{width:100%;display:flex;justify-content:space-between;align-items:center;background:#79d9b5;color:#10251e;border-radius:9px;padding:12px;font-weight:750;font-size:13px;margin-top:16px}
+    .mas-run:disabled{opacity:.5;cursor:wait}
+    .mas-workspace{display:grid;gap:14px;align-content:start;min-width:0}
+    .mas-explanation{border-left:3px solid #79d9b5;padding:5px 14px}
+    .mas-explanation h3{margin:5px 0}
+    .mas-status{font-size:13px;color:#b7c6d8;padding:12px 14px;background:#182331;border-radius:9px;line-height:1.6}
+    .mas-results,.mas-visuals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .mas-results:empty,.mas-visuals:empty{display:none}
+    .mas-card h4,.mas-chart h4{font-weight:650;font-size:13px;color:#cbd5e1}
+    .mas-score{font-size:30px;font-weight:750;letter-spacing:-.04em;color:#f1f5f9;margin:5px 0}
+    .mas-decision{font-size:11px;font-weight:750;letter-spacing:.06em;color:#a9c1da}
+    .mas-agent-row{display:grid;grid-template-columns:1fr auto;gap:5px;padding:10px 0;border-top:1px solid #2b3749;font-size:12px;color:#c6d2df}
+    .mas-agent-row small{grid-column:1/-1;color:#9eafc3;font-size:11px}
+    .mas-bar{grid-column:1/-1;height:5px;border-radius:4px;background:#2b3749;overflow:hidden}.mas-bar span{display:block;height:100%;background:#79d9b5}
+    .mas-details{padding:12px 14px;border:1px solid #2b3749;border-radius:10px}.mas-details[hidden]{display:none}
+    .mas-rounds{margin-top:10px}.mas-log{font-size:11px;white-space:pre-wrap;max-height:240px;overflow:auto;color:#b7c6d8;margin-top:12px}
+    @media(max-width:1050px){.mas-flow{grid-template-columns:repeat(2,minmax(0,1fr))}.mas-visuals{grid-template-columns:1fr}}
+    @media(max-width:720px){.mas-lab-layout,.mas-flow,.mas-results{grid-template-columns:1fr}.mas-header{gap:8px}}
+    .mas-section button:focus-visible,.mas-section summary:focus-visible,.mas-section input:focus-visible{outline:2px solid #79d9b5;outline-offset:3px}
+
   </style>
 </head>
 <body class="min-h-screen antialiased p-4 lg:p-7 max-w-[1600px] mx-auto space-y-6">
@@ -137,33 +189,37 @@
     </div>
   </div>
 
-  <section class="glass rounded-2xl p-5 space-y-3" aria-label="Agent execution monitor">
-    <h3 class="text-sm font-extrabold uppercase tracking-wider text-white">Agent Execution &amp; Communication Monitor</h3>
-    <p class="text-xs text-slate-400">Observed completed nodes, with declared shared-state dependencies. Centralized sequential coordination; not peer-to-peer messaging.</p>
-    <div id="masTraceSummary" class="text-xs mono text-cyan-300">Run a new scan to capture an execution trace.</div>
-    <div id="masTraceEvents" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3"></div>
+  <section class="mas-section" aria-label="Agent execution monitor">
+    <div class="mas-header"><div><div class="mas-kicker">01 / LIVE ANALYSIS</div><h2>How agents work together</h2><p>Follow the six processing stages from market input to the final risk decision.</p></div><span class="mas-tag">Sequential workflow</span></div>
+    <div id="masTraceSummary" class="mas-metrics"><p>Run a new scan to view the execution flow.</p></div>
+    <div id="masTraceEvents" class="mas-flow"></div>
+    <p class="mas-note">Actual execution timings and declared shared-state dependencies. This workflow uses centralized coordination, not peer-to-peer messaging.</p>
   </section>
 
-  <section class="glass rounded-2xl p-5 space-y-4" id="masLab">
-    <h3 class="text-lg font-extrabold text-white">MAS Experiment Laboratory</h3>
-    <p class="text-xs text-slate-400">Synthetic peer-agent experiments. Independent of live analysis and paper trading. These simplified models illustrate MAS concepts, not market predictions.</p>
-    <div class="flex flex-wrap items-center gap-3">
-      <select id="labScenario" class="bg-slate-900 border border-slate-700 rounded-lg p-2 text-sm">
-        <option value="agreement">Communication &amp; collective agreement</option>
-        <option value="conflict">Negotiation &amp; disagreement</option>
-        <option value="sensitivity" selected>Butterfly effect – threshold sensitivity</option>
-        <option value="agent_failure">Self-organization – agent failure</option>
-        <option value="adaptation">Adaptation – feedback learning</option>
-      </select>
-      <label class="text-xs">Input change <input id="labDelta" type="number" min="-0.05" max="0.05" step="0.005" value="0.01" class="w-24 bg-slate-900 rounded p-2 border border-slate-700"></label>
-      <button onclick="runMasLab()" class="bg-cyan-700 hover:bg-cyan-600 rounded-lg px-4 py-2 text-sm font-bold">Run experiment</button>
+  <section class="mas-section" id="masLab">
+    <div class="mas-header"><div><div class="mas-kicker">02 / INTERACTIVE LEARNING</div><h2>MAS Experiment Laboratory</h2><p>Explore how independent agent beliefs interact in controlled, fictional scenarios.</p></div><span class="mas-tag">Simulation only</span></div>
+    <div class="mas-lab-layout">
+      <aside class="mas-controls">
+        <h3>Choose an experiment</h3>
+        <div id="labChoices" class="mas-choices"></div>
+        <select id="labScenario" class="sr-only" aria-label="Experiment">
+          <option value="agreement">Communication</option><option value="conflict">Negotiation</option><option value="sensitivity" selected>Butterfly effect</option><option value="agent_failure">Self-organization</option><option value="adaptation">Adaptation</option>
+        </select>
+        <label for="labDelta" class="mas-label">Input perturbation</label>
+        <input id="labDelta" type="number" min="-0.05" max="0.05" step="0.005" value="0.01" class="mas-input">
+        <p class="mas-note" id="labDeltaHint">Change the Pattern agent's initial belief by this amount.</p>
+        <button id="labRun" onclick="runMasLab()" class="mas-run">Run experiment <span aria-hidden="true">→</span></button>
+      </aside>
+      <div class="mas-workspace">
+        <div class="mas-explanation"><div class="mas-kicker">WHAT YOU WILL OBSERVE</div><h3 id="labTitle">Butterfly effect</h3><p id="labExplanation"></p></div>
+        <div id="labStatus" class="mas-status" role="status">Select an experiment and run it to see results.</div>
+        <div id="labResults" class="mas-results"></div>
+        <div id="labVisuals" class="mas-visuals"></div>
+        <details id="labDetails" class="mas-details" hidden><summary>Round-by-round evidence</summary><div id="labRounds" class="mas-rounds"></div></details>
+        <details id="labMessageDetails" class="mas-details" hidden><summary>Technical message log</summary><pre id="labMessages" class="mas-log"></pre></details>
+      </div>
     </div>
-    <p id="labExplanation" class="text-sm text-slate-300"></p>
-    <p id="labStatus" class="text-sm text-cyan-300" role="status">Choose an experiment.</p>
-    <div id="labResults" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-    <div id="labVisuals" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
-    <div id="labRounds" class="space-y-2"></div>
-    <details class="text-sm"><summary class="cursor-pointer">Actual proposal and revision messages</summary><pre id="labMessages" class="text-xs whitespace-pre-wrap max-h-80 overflow-auto mt-3"></pre></details>
+    <p class="mas-note">Academic simulation · No connection to live orders, models or paper-trading ledgers. Results are not market predictions.</p>
   </section>
   <!-- Active Trades Table -->
   <div class="glass rounded-2xl p-5 space-y-3">
@@ -355,29 +411,31 @@
       }
     }
 
+    const traceLabels = {
+      feature_prep:["Prepare market data","Convert candles into technical indicators.","Technical features"],
+      pattern_structure:["Recognize market patterns","Assess trend, structure and breakout evidence.","Pattern report"],
+      ml_shap:["Predict & explain","Evaluate direction using the ML model and SHAP.","Prediction and confidence"],
+      sentiment_cooldown:["Assess market sentiment","Evaluate market conditions and shock signals.","Sentiment report"],
+      debate_memory:["Compare opposing views","Combine evidence with historical memory.","Debate verdict"],
+      risk_and_veto_gate:["Make the final decision","Combine scores and apply risk restrictions.","Risk decision"]
+    };
+    function masEl(tag, cls, value) {
+      const e=document.createElement(tag); if(cls)e.className=cls; if(value!==undefined)e.textContent=value; return e;
+    }
     function renderMasTrace(trace) {
-      const summary = document.getElementById("masTraceSummary");
-      const container = document.getElementById("masTraceEvents");
-      container.replaceChildren();
-      if (!trace || !Array.isArray(trace.events)) {
-        summary.textContent = "Run a new scan to capture an execution trace.";
-        return;
+      const summary=document.getElementById("masTraceSummary"), container=document.getElementById("masTraceEvents");
+      summary.replaceChildren(); container.replaceChildren();
+      if(!trace || !Array.isArray(trace.events)){summary.append(masEl("p","mas-note","Run a new scan to capture the execution flow."));return;}
+      const elapsed=trace.events.reduce((n,e)=>n+Number(e.duration_ms||0),0);
+      for(const [label,value] of [["Completed stages",trace.events.length+" / 6"],["Node processing time",elapsed.toFixed(1)+" ms"],["Coordination","Sequential"]]){
+        const card=masEl("div","mas-metric");card.append(masEl("small","",label),masEl("strong","",value));summary.append(card);
       }
-      summary.textContent = trace.events.length + " completed nodes | Run " + trace.run_id;
-      for (const event of trace.events) {
-        const card = document.createElement("div");
-        card.className = "rounded-xl border border-slate-700 bg-slate-900/60 p-3 space-y-2";
-        const title = document.createElement("div");
-        title.className = "font-semibold text-sm text-emerald-300";
-        title.textContent = event.sequence + ". " + event.node.replaceAll("_", " ") + " | " + event.duration_ms + " ms";
-        const inputs = document.createElement("p");
-        inputs.className = "text-xs text-slate-300 break-words";
-        inputs.textContent = "Inputs: " + event.inputs.map(i => i.source + " (" + i.fields.join(", ") + ")").join("; ");
-        const outputs = document.createElement("p");
-        outputs.className = "text-xs text-slate-400 break-words";
-        outputs.textContent = "Outputs: " + event.outputs.join(", ");
-        card.append(title, inputs, outputs);
-        container.append(card);
+      for(const event of trace.events){
+        const [title,desc,output]=traceLabels[event.node]||[event.node,"Processing stage","Output"];
+        const card=masEl("article","mas-node"),top=masEl("div","mas-node-top");
+        top.append(masEl("span","mas-step","STEP "+String(event.sequence).padStart(2,"0")+" / COMPLETED"),masEl("span","",Number(event.duration_ms).toFixed(2)+" ms"));
+        const detail=masEl("details","");detail.append(masEl("summary","","View input / output details"),masEl("p","","Inputs: "+event.inputs.map(i=>i.source+" ("+i.fields.join(", ")+")").join("; ")),masEl("p","","Outputs: "+event.outputs.join(", ")));
+        card.append(top,masEl("h3","",title),masEl("p","",desc),masEl("p","mas-node-output","Output → "+output),detail);container.append(card);
       }
     }
 
@@ -388,10 +446,31 @@
       agent_failure: "Self-organization analogy: when Prediction becomes unavailable in round 2, only available peers exchange proposals. The simulation scheduler is centralized.",
       adaptation: "Adaptation: fictional outcome feedback updates beliefs and trust in round 2. The comparison disables learning at identical input."
     };
+    const labChoices = [
+      ["agreement","Communication & coordination","Observe shared proposals"],
+      ["conflict","Negotiation","Resolve conflicting beliefs"],
+      ["sensitivity","Butterfly effect","Compare small input changes"],
+      ["agent_failure","Self-organization","Remove one active peer"],
+      ["adaptation","Adaptation","Learn from outcome feedback"]
+    ];
+    for(const [key,title,desc] of labChoices){
+      const btn=masEl("button","mas-choice");btn.type="button";btn.dataset.scenario=key;
+      btn.append(masEl("strong","",title),masEl("small","",desc));
+      btn.addEventListener("click",()=>{document.getElementById("labScenario").value=key;updateLabExplanation();});
+      document.getElementById("labChoices").append(btn);
+    }
     function updateLabExplanation() {
       const scenario = document.getElementById("labScenario").value;
       document.getElementById("labExplanation").textContent = labExplanations[scenario];
       document.getElementById("labDelta").disabled = scenario === "adaptation";
+      document.getElementById("labDeltaHint").textContent=scenario==="adaptation"?"Both runs use the same input; only learning changes.":"Change the Pattern agent's initial belief by this amount.";
+      document.getElementById("labTitle").textContent=labChoices.find(item=>item[0]===scenario)[1];
+      document.querySelectorAll(".mas-choice").forEach(btn=>btn.setAttribute("aria-pressed",String(btn.dataset.scenario===scenario)));
+      document.getElementById("labResults").replaceChildren();
+      document.getElementById("labVisuals").replaceChildren();
+      document.getElementById("labDetails").hidden=true;
+      document.getElementById("labMessageDetails").hidden=true;
+      document.getElementById("labStatus").textContent="Ready to run this experiment.";
     }
     document.getElementById("labScenario").addEventListener("change", updateLabExplanation);
     updateLabExplanation();
@@ -408,7 +487,7 @@
       }
       function panel(title) {
         const card = document.createElement("div");
-        card.className = "rounded-xl border border-slate-700 p-4";
+        card.className = "mas-chart";
         const h = document.createElement("h4");
         h.className = "text-sm font-bold text-white mb-2";
         h.textContent = title;
@@ -458,6 +537,11 @@
       results.replaceChildren(); rounds.replaceChildren();
       document.getElementById("labVisuals").replaceChildren();
       document.getElementById("labMessages").textContent = "";
+      const runButton=document.getElementById("labRun");
+      runButton.disabled=true;
+      document.querySelectorAll(".mas-choice").forEach(btn=>btn.disabled=true);
+      document.getElementById("labDetails").hidden=true;
+      document.getElementById("labMessageDetails").hidden=true;
       status.textContent = "Running synthetic experiment...";
       try {
         const scenario = document.getElementById("labScenario").value;
@@ -467,22 +551,22 @@
         const data = await response.json();
         renderLabVisuals(data);
         const fmt = n => Number(n).toFixed(4);
-        status.textContent = "Decision changed: " + (data.decision_changed ? "Yes" : "No") + " | Collective score delta: " + fmt(data.score_delta);
-        for (const [label, run] of [["Baseline", data.baseline], [data.comparison_kind === "learning_disabled" ? "Without learning" : "Perturbed input", data.comparison]]) {
-          const card = document.createElement("div");
-          card.className = "border border-slate-700 rounded-xl p-4 space-y-2";
-          const heading = document.createElement("h4");
-          heading.className = "font-bold text-cyan-300";
-          heading.textContent = label + " | " + run.decision + " | " + fmt(run.collective);
-          card.append(heading);
-          for (const agent of run.agents) {
-            const row = document.createElement("p");
-            row.className = "text-sm";
-            row.textContent = agent.name + " | belief " + fmt(agent.belief) + " | trust " + fmt(agent.trust) + " | " + (agent.active ? "active" : "offline");
-            card.append(row);
+        const first=data.baseline.history[0].spread,last=data.baseline.history.at(-1).spread;
+        const reduction=first>0?100*(first-last)/first:0;
+        status.textContent = "Result: "+(data.decision_changed?"Decision changed":"Decision unchanged")+" · Score difference "+fmt(data.score_delta)+" · Disagreement reduction "+reduction.toFixed(1)+"%";
+        for(const [label,run] of [[data.comparison_kind==="learning_disabled"?"With learning":"Baseline",data.baseline],[data.comparison_kind==="learning_disabled"?"Without learning":"Perturbed input",data.comparison]]){
+          const card=masEl("div","mas-card");
+          card.append(masEl("h4","",label),masEl("div","mas-score",fmt(run.collective)),masEl("p","mas-decision",run.decision));
+          for(const agent of run.agents){
+            const row=masEl("div","mas-agent-row");
+            row.append(masEl("strong","",agent.name),masEl("span","",agent.active?fmt(agent.belief):"Offline"),masEl("small","","Trust: "+fmt(agent.trust)));
+            const bar=masEl("div","mas-bar"),fill=masEl("span","");
+            fill.style.width=(agent.active?Math.max(0,Math.min(100,agent.belief*100)):0)+"%";bar.append(fill);row.append(bar);card.append(row);
           }
           results.append(card);
         }
+        document.getElementById("labDetails").hidden=false;
+        document.getElementById("labMessageDetails").hidden=false;
         for (const round of data.baseline.history) {
           const row = document.createElement("div");
           row.className = "text-sm border-b border-slate-800 py-2";
@@ -496,7 +580,7 @@
           rounds.append(row);
         }
         document.getElementById("labMessages").textContent = data.baseline.messages.map(m => "R" + m.round + " " + m.sender + " → " + m.receiver + " [" + m.type + "] " + fmt(m.value)).join("\n");
-      } catch (err) { status.textContent = err.message; }
+      } catch (err) { status.textContent = err.message; } finally { runButton.disabled=false; document.querySelectorAll(".mas-choice").forEach(btn=>btn.disabled=false); }
     }
 
     function renderAll() {
