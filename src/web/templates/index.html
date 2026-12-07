@@ -158,8 +158,10 @@
       <label class="text-xs">Input change <input id="labDelta" type="number" min="-0.05" max="0.05" step="0.005" value="0.01" class="w-24 bg-slate-900 rounded p-2 border border-slate-700"></label>
       <button onclick="runMasLab()" class="bg-cyan-700 hover:bg-cyan-600 rounded-lg px-4 py-2 text-sm font-bold">Run experiment</button>
     </div>
+    <p id="labExplanation" class="text-sm text-slate-300"></p>
     <p id="labStatus" class="text-sm text-cyan-300" role="status">Choose an experiment.</p>
     <div id="labResults" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    <div id="labVisuals" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
     <div id="labRounds" class="space-y-2"></div>
     <details class="text-sm"><summary class="cursor-pointer">Actual proposal and revision messages</summary><pre id="labMessages" class="text-xs whitespace-pre-wrap max-h-80 overflow-auto mt-3"></pre></details>
   </section>
@@ -379,11 +381,82 @@
       }
     }
 
+    const labExplanations = {
+      agreement: "Communication and coordination: peers exchange proposals and revise their local beliefs. The collective score is an aggregate outcome rather than an individual agent prediction.",
+      conflict: "Negotiation: opposing proposals are revised over four rounds. A decreasing disagreement measure demonstrates convergence, not proof of optimal decisions.",
+      sensitivity: "Butterfly-effect analogy: a small input perturbation can cross a decision threshold. This illustrates sensitivity, not mathematical chaos.",
+      agent_failure: "Self-organization analogy: when Prediction becomes unavailable in round 2, only available peers exchange proposals. The simulation scheduler is centralized.",
+      adaptation: "Adaptation: fictional outcome feedback updates beliefs and trust in round 2. The comparison disables learning at identical input."
+    };
+    function updateLabExplanation() {
+      const scenario = document.getElementById("labScenario").value;
+      document.getElementById("labExplanation").textContent = labExplanations[scenario];
+      document.getElementById("labDelta").disabled = scenario === "adaptation";
+    }
+    document.getElementById("labScenario").addEventListener("change", updateLabExplanation);
+    updateLabExplanation();
+
+    function renderLabVisuals(data) {
+      const root = document.getElementById("labVisuals");
+      root.replaceChildren();
+      const NS = "http://www.w3.org/2000/svg";
+      function element(tag, attrs, content) {
+        const node = document.createElementNS(NS, tag);
+        for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
+        if (content !== undefined) node.textContent = content;
+        return node;
+      }
+      function panel(title) {
+        const card = document.createElement("div");
+        card.className = "rounded-xl border border-slate-700 p-4";
+        const h = document.createElement("h4");
+        h.className = "text-sm font-bold text-white mb-2";
+        h.textContent = title;
+        const svg = element("svg", {viewBox:"0 0 360 200", width:"100%", role:"img", "aria-label":title});
+        card.append(h, svg); root.append(card); return svg;
+      }
+      const chart = panel("Collective score and disagreement by round");
+      const series = [
+        ["Baseline score", data.baseline.history.map(r=>r.collective), "#34d399"],
+        ["Comparison score", data.comparison.history.map(r=>r.collective), "#60a5fa"],
+        ["Disagreement", data.baseline.history.map(r=>r.spread), "#fbbf24"]
+      ];
+      for (let i=0;i<=4;i++) {
+        const y=150-i*30;
+        chart.append(element("line",{x1:38,y1:y,x2:340,y2:y,stroke:"#334155"}),
+          element("text",{x:30,y:y+3,fill:"#94a3b8","font-size":10,"text-anchor":"end"},(i/4).toFixed(2)));
+      }
+      for (let i=0;i<4;i++) chart.append(element("text",{x:45+i*95,y:165,fill:"#94a3b8","font-size":10,"text-anchor":"middle"},"R"+(i+1)));
+      series.forEach(([label,values,color],i)=>{
+        chart.append(element("polyline",{points:values.map((v,j)=>(45+j*95)+","+(150-v*120)).join(" "),fill:"none",stroke:color,"stroke-width":2.5}));
+        values.forEach((v,j)=>chart.append(element("circle",{cx:45+j*95,cy:150-v*120,r:3,fill:color})));
+        chart.append(element("text",{x:10+i*115,y:188,fill:color,"font-size":10},label));
+      });
+      const network = panel("Peer communication network – final round");
+      const positions = {Pattern:[180,36],Prediction:[65,140],Sentiment:[295,140]};
+      const edges = data.baseline.messages.filter(m=>m.round===4 && m.type==="PROPOSE");
+      const drawn = new Set();
+      edges.forEach(m=>{
+        const key=[m.sender,m.receiver].sort().join(":");
+        if(drawn.has(key)) return; drawn.add(key);
+        const a=positions[m.sender], b=positions[m.receiver];
+        network.append(element("line",{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:"#38bdf8","stroke-width":2}));
+      });
+      data.baseline.agents.forEach(a=>{
+        const [x,y]=positions[a.name];
+        network.append(element("circle",{cx:x,cy:y,r:31,fill:"#172033",stroke:a.active?"#34d399":"#64748b","stroke-width":2}),
+          element("text",{x,y:y-2,fill:"#e2e8f0","font-size":10,"text-anchor":"middle"},a.name),
+          element("text",{x,y:y+12,fill:a.active?"#34d399":"#94a3b8","font-size":10,"text-anchor":"middle"},a.active?a.belief.toFixed(3):"Offline"));
+      });
+      network.append(element("text",{x:180,y:192,fill:"#94a3b8","font-size":10,"text-anchor":"middle"},"Links reflect actual final-round proposal messages"));
+    }
+
     async function runMasLab() {
       const status = document.getElementById("labStatus");
       const results = document.getElementById("labResults");
       const rounds = document.getElementById("labRounds");
       results.replaceChildren(); rounds.replaceChildren();
+      document.getElementById("labVisuals").replaceChildren();
       document.getElementById("labMessages").textContent = "";
       status.textContent = "Running synthetic experiment...";
       try {
@@ -392,6 +465,7 @@
         const response = await fetch("/api/v1/mas-lab?" + new URLSearchParams({scenario, perturbation}));
         if (!response.ok) throw new Error("Experiment failed: HTTP " + response.status);
         const data = await response.json();
+        renderLabVisuals(data);
         const fmt = n => Number(n).toFixed(4);
         status.textContent = "Decision changed: " + (data.decision_changed ? "Yes" : "No") + " | Collective score delta: " + fmt(data.score_delta);
         for (const [label, run] of [["Baseline", data.baseline], [data.comparison_kind === "learning_disabled" ? "Without learning" : "Perturbed input", data.comparison]]) {

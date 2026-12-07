@@ -19,8 +19,8 @@ Open http://127.0.0.1:8000. On a fresh installation, click Live Rescan to initia
 ## Status
 - Source migration and independent Git history complete.
 - Baseline: 32 tests passed locally (20.25 seconds) at commit 920eeab.
-- Runtime startup changes after that baseline still require testing.
-- MAS communication, coordination, negotiation, emergent properties, butterfly effect, self-organization and adaptation remain academic evaluation targets; not all are implemented or validated.
+- Browser evidence confirms market dashboard loading and the adaptation laboratory scenario.
+- Five synthetic MAS experiments and an actual LangGraph execution monitor are implemented; full current regression and browser verification remain pending.
 
 Existing analysis algorithms and dashboard predate the assignment and were reused as standalone copies.
 
@@ -29,3 +29,5 @@ Existing analysis algorithms and dashboard predate the assignment and were reuse
 The independent lab uses three peer agents with local beliefs, pairwise proposals and synchronous revision rounds. A read-only GET /api/v1/mas-lab endpoint returns messages, rounds, collective outcomes, active peers and feedback updates. Use the dashboard to compare agreement, conflict, threshold sensitivity, agent failure and adaptation. The aggregate is an emergent collective output in a simplified model; threshold sensitivity is a pedagogical butterfly-effect analogy, not proof of chaos. Agent-failure behavior illustrates local peer reconfiguration, not decentralized operation of the production LangGraph workflow. Adaptation uses fictional outcome feedback. No experiment updates trading decisions, databases or models.
 
 Existing live workflow separately records six actual node completions and declared shared-state dependencies. New lab tests and browser checks are pending local verification.
+
+See [Academic demonstration guide](docs/ACADEMIC_GUIDE.md) for architecture, scenario procedure, expected evidence and limitations.
