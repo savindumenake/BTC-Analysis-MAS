@@ -11,10 +11,10 @@ Illustrate collaborative Bitcoin analysis and demonstrate multi-agent concepts t
 
 ## Demonstration sequence
 1. Launch the server using README instructions.
-2. Run Live Rescan if internet is available. Inspect the six completed nodes and their shared-state dependencies.
+2. The dashboard starts a live scan automatically if internet is available; use Live Rescan to retry. Inspect the six completed nodes and their shared-state dependencies.
 3. Run Communication & collective agreement. Inspect proposal messages, active network links and collective result.
 4. Run Negotiation & disagreement. Verify disagreement decreases over rounds.
-5. Run Butterfly effect with input change 0.01. Expected baseline HOLD (approximately 0.5993) and perturbed BULLISH (approximately 0.6027).
+5. Run Butterfly effect with input change 0.01 (one percentage point). Expected baseline HOLD (59.93%) and perturbed BULLISH (60.27%).
 6. Run Self-organization. Prediction becomes unavailable in round 2; final network shows two active peers.
 7. Run Adaptation. Compare learning enabled and disabled, inspect trust changes. Previously observed browser evidence: 0.5156 vs 0.5833, both HOLD.
 8. Run python -m pytest -q and capture the actual result.

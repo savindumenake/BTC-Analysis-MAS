@@ -292,13 +292,12 @@ class LiveMultiHorizonScanner:
         decision["chart_candles"] = chart_candles
         decision["lifecycle_events"] = lifecycle_events
 
-        # 4. If signal qualifies for execution, open paper trade & dispatch Telegram alert
-        open_result = {"opened": False, "reason": "NO_EXECUTION"}
-        if decision.get("should_execute"):
-            open_result = self.lifecycle.open_paper_trade(decision)
-            if open_result.get("opened") and send_telegram:
-                alert_html = self.notifier.format_new_trade_alert(decision, open_result)
-                self.notifier.send_message(alert_html)
+        # Scans analyze and maintain existing simulated positions, but opening
+        # a new position requires the explicit, risk-validated Paper Trade action.
+        open_result = {
+            "opened": False,
+            "reason": "MANUAL_CONFIRMATION_REQUIRED" if decision.get("should_execute") else "NO_EXECUTION",
+        }
 
         decision["execution_status"] = open_result
         return decision
