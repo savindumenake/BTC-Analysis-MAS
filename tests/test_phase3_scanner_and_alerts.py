@@ -1,6 +1,9 @@
 import asyncio
 import json
 import sys
+
+import numpy as np
+import pandas as pd
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -72,8 +75,43 @@ def test_telegram_alert_formatting():
     assert "$1,006.00" in lifecycle_html
 
 
-def test_live_multi_horizon_scanner_cycle():
+def test_live_multi_horizon_scanner_cycle(tmp_path, monkeypatch):
     """Verifies that LiveMultiHorizonScanner evaluates all 3 segregated horizons and caches UI state."""
+    # Keep synthetic candles, trained models, ledgers and state outside runtime data.
+    from src.core import live_scanner
+    from src.utils.config_loader import ConfigLoader
+    from src.agents.ml_trainer import HorizonModelTrainer
+
+    cache = tmp_path / "data" / "cache"
+    cache.mkdir(parents=True)
+    monkeypatch.setattr(live_scanner, "PROJECT_ROOT", tmp_path)
+    monkeypatch.setattr(live_scanner, "_resolve_fetcher_instance", lambda *a, **kw: None)
+    monkeypatch.setattr(
+        ConfigLoader, "get_database_paths",
+        lambda self: {h: tmp_path / "db" / f"{h}.db"
+                      for h in ("scalp", "intraday", "swing")},
+    )
+    models = tmp_path / "models"
+    models.mkdir()
+    monkeypatch.setattr(HorizonModelTrainer, "get_model_dir", lambda self, symbol: models)
+
+    # Deterministic fictional OHLCV, never written to the application cache.
+    rng = np.random.default_rng(42)
+    for timeframe, freq in (("5m", "5min"), ("15m", "15min"),
+                            ("1h", "1h"), ("4h", "4h")):
+        n = 320
+        close = 90000 + np.cumsum(rng.normal(0, 100, n))
+        opening = np.r_[close[0], close[:-1]]
+        df = pd.DataFrame({
+            "timestamp": pd.date_range(end="2026-01-01", periods=n, freq=freq, tz="UTC"),
+            "open": opening,
+            "high": np.maximum(opening, close) + rng.uniform(10, 50, n),
+            "low": np.minimum(opening, close) - rng.uniform(10, 50, n),
+            "close": close,
+            "volume": rng.uniform(150, 600, n),
+        })
+        df.to_parquet(cache / f"BTCUSDT_{timeframe}.parquet", index=False)
+
     scanner = LiveMultiHorizonScanner(account_balance_per_horizon_usdt=1000.0)
     state = asyncio.run(
         scanner.run_full_scan_cycle(
