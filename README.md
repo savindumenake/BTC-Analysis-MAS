@@ -20,7 +20,7 @@ Open http://127.0.0.1:8000. The dashboard automatically runs a live scan when op
 - Source migration and independent Git history complete.
 - Baseline: 32 tests passed locally (20.25 seconds) at commit 920eeab.
 - Browser evidence confirms market dashboard loading, six completed execution stages, negotiation and adaptation laboratory scenarios, and percentage-based results.
-- Five synthetic MAS experiments and an actual LangGraph execution monitor are implemented; full current regression and browser verification remain pending.
+- Five synthetic MAS experiments and an actual LangGraph execution monitor are implemented; the complete local regression passed 44/44 tests in 15.73 seconds (user-reported terminal output). Final browser checks remain pending.
 
 Existing analysis algorithms and dashboard predate the assignment and were reused as standalone copies.
 
@@ -28,13 +28,13 @@ Existing analysis algorithms and dashboard predate the assignment and were reuse
 
 The independent lab uses three peer agents with local beliefs, pairwise proposals and synchronous revision rounds. A read-only GET /api/v1/mas-lab endpoint returns messages, rounds, collective outcomes, active peers and feedback updates. Use the dashboard to compare agreement, conflict, threshold sensitivity, agent failure and adaptation. The aggregate is an emergent collective output in a simplified model; threshold sensitivity is a pedagogical butterfly-effect analogy, not proof of chaos. Agent-failure behavior illustrates local peer reconfiguration, not decentralized operation of the production LangGraph workflow. Adaptation uses fictional outcome feedback. No experiment updates trading decisions, databases or models.
 
-Existing live workflow separately records six actual node completions and declared shared-state dependencies. Final regression and browser checks remain pending. See the submission checklist below.
+Existing live workflow separately records six actual node completions and declared shared-state dependencies. Final regression passed; remaining browser checks are pending. See the submission checklist below.
 
 See [Academic demonstration guide](docs/ACADEMIC_GUIDE.md) for architecture, scenario procedure, expected evidence and limitations.
 
 ## Submission checklist
 
-- [ ] Run the complete test suite and record the actual result.
+- [x] Run the complete test suite and record the actual result: 44 passed in 15.73 seconds.
 - [ ] Check automatic scan, manual retry, six-stage trace and explicit paper-trade gate.
 - [ ] Run all five laboratory scenarios and capture graphs and messages.
 - [ ] Compare the implementation against the official assignment instructions.

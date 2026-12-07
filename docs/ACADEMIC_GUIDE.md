@@ -17,7 +17,7 @@ Illustrate collaborative Bitcoin analysis and demonstrate multi-agent concepts t
 5. Run Butterfly effect with input change 0.01 (one percentage point). Expected baseline HOLD (59.93%) and perturbed BULLISH (60.27%).
 6. Run Self-organization. Prediction becomes unavailable in round 2; final network shows two active peers.
 7. Run Adaptation. Compare learning enabled and disabled, inspect trust changes. Previously observed browser evidence: 0.5156 vs 0.5833, both HOLD.
-8. Run python -m pytest -q and capture the actual result.
+8. Run python -m pytest -q and capture the actual result. Recorded local result: 44 passed in 15.73 seconds.
 
 ## Concept mapping and limitations
 Communication: actual proposal messages and declared live graph dependencies.
