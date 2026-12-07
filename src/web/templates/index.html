@@ -44,7 +44,7 @@
         <button id="btnVip" onclick="setVipMode(true)" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-gradient-to-r from-amber-400 to-emerald-400 text-slate-950 shadow transition">👑 VIP Institutional</button>
       </div>
       <button id="btnScan" onclick="runLiveScan()" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">🔄 Live Rescan (Binance)</button>
-      <button id="btnDemo" onclick="dispatchDemoTrade()" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-lg transition">⚡ Dispatch Demo Signal + Telegram</button>
+      <button id="btnDemo" onclick="dispatchDemoTrade()" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-lg transition">⚡ Paper Trade</button>
       <a href="/docs" target="_blank" class="px-3 py-2 rounded-xl text-xs mono bg-slate-900 text-slate-400 hover:text-white border border-slate-800">API /docs ↗</a>
     </div>
   </header>
@@ -193,6 +193,7 @@
     async function loadState(force = false) {
       try {
         const res = await fetch(`/api/v1/state?force_refresh=${force}`);
+        if (!res.ok) { const error = await res.json().catch(() => ({})); throw new Error(error.detail || `HTTP ${res.status}`); }
         appState = await res.json();
         if (appState.symbols_scanned && appState.symbols_scanned.length > 0 && !appState.symbols_scanned.includes(currentSymbol)) {
           currentSymbol = appState.symbols_scanned[0];
@@ -201,6 +202,7 @@
         await syncLiveBinanceKlinesAndConnectStream();
       } catch (err) {
         console.error("Failed to fetch state:", err);
+        showToast(err.message);
       }
     }
 
@@ -214,6 +216,8 @@
         renderAll();
         await syncLiveBinanceKlinesAndConnectStream();
         showToast("✅ Live Binance Multi-Horizon AI Scan Completed!");
+      } catch (err) {
+        showToast(`Scan failed: ${err.message}`);
       } finally {
         btn.textContent = "🔄 Live Rescan (Binance)";
         btn.disabled = false;
@@ -227,11 +231,13 @@
       try {
         const res = await fetch(`/api/v1/simulate-demo-trade?horizon=${currentHorizon}&symbol=${currentSymbol}&send_telegram=false`, { method: "POST" });
         const out = await res.json();
+        if (!res.ok) throw new Error(out.detail || `HTTP ${res.status}`);
         await loadState(false);
-        const sent = out.telegram_dispatch && out.telegram_dispatch.sent;
-        showToast(sent ? `🚀 Opened ${currentHorizon.toUpperCase()} Trade & Sent Alert to @NeuralPulse_Trading!` : `⚡ Opened ${currentHorizon.toUpperCase()} Paper Trade!`);
+        showToast(out.opened_trade?.opened ? "Paper trade opened." : "Paper trade not opened: " + (out.opened_trade?.reason || "not approved"));
+      } catch (err) {
+        showToast(err.message);
       } finally {
-        btn.textContent = "⚡ Dispatch Demo Signal + Telegram";
+        btn.textContent = "⚡ Paper Trade";
         btn.disabled = false;
       }
     }
@@ -523,7 +529,7 @@
       if (activeTrades.length === 0) {
         document.getElementById("activeTradesContainer").innerHTML = `
           <div class="text-center py-6 text-xs text-slate-400 bg-slate-900/50 rounded-xl border border-slate-800">
-            No active open positions in the <strong>${currentHorizon.toUpperCase()}</strong> book right now. Click <strong class="text-emerald-400">"⚡ Dispatch Demo Signal + Telegram"</strong> above to test live execution & Telegram alerting!
+            No active open positions in the <strong>${currentHorizon.toUpperCase()}</strong> book right now. Click <strong class="text-emerald-400">"⚡ Paper Trade"</strong> above to test live execution & Telegram alerting!
           </div>
         `;
       } else {

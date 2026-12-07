@@ -35,7 +35,7 @@ def _resolve_fetcher_instance(config_path: str = "config/assets_config.yaml") ->
             for _, obj in inspect.getmembers(mod, inspect.isclass):
                 if obj.__module__ == mod_name and any(
                     hasattr(obj, m)
-                    for m in ("fetch_closed_ohlcv", "fetch_ohlcv", "get_historical_data")
+                    for m in ("fetch_closed_ohlcv", "fetch_ohlcv", "get_historical_data", "sync_timeframe_with_cache")
                 ):
                     try:
                         return obj(config_path)
@@ -63,7 +63,7 @@ class LiveMultiHorizonScanner:
         "swing": {"entry_tf": "1h", "htf": "4h"},
     }
 
-    DEFAULT_SYMBOLS = ["BTCUSDT", "ETHUSDT", "SOLUSDT"]
+    DEFAULT_SYMBOLS = ["BTCUSDT"]
 
     def __init__(
         self,
@@ -84,6 +84,10 @@ class LiveMultiHorizonScanner:
 
     def _resolve_configured_symbols(self) -> List[str]:
         """Resolves target symbols across any ConfigLoader implementation or local cache."""
+        active = self.config_loader.get_active_assets()
+        if active:
+            return list(active)
+
         # 1. Check helper methods on ConfigLoader
         for method_name in ("get_symbols", "get_enabled_symbols", "get_active_symbols", "list_symbols"):
             if hasattr(self.config_loader, method_name):
@@ -147,10 +151,12 @@ class LiveMultiHorizonScanner:
         cache_file = PROJECT_ROOT / "data" / "cache" / f"{symbol}_{timeframe}.parquet"
         if fetch_live and self.fetcher is not None:
             try:
-                for fn_name in ("fetch_closed_ohlcv", "fetch_ohlcv"):
+                for fn_name in ("sync_timeframe_with_cache", "fetch_closed_ohlcv", "fetch_ohlcv"):
                     if hasattr(self.fetcher, fn_name):
                         fn = getattr(self.fetcher, fn_name)
-                        res = fn(symbol, timeframe, limit=limit)
+                        res = (fn(symbol, timeframe, initial_limit=max(500, limit))
+                               if fn_name == "sync_timeframe_with_cache"
+                               else fn(symbol, timeframe, limit=limit))
                         df = await res if inspect.iscoroutine(res) else res
                         if df is not None and len(df) >= 120:
                             df.to_parquet(cache_file, index=False)
@@ -191,9 +197,10 @@ class LiveMultiHorizonScanner:
         horizon: str,
         fetch_live: bool = True,
         use_llm_debate: bool = False,
-        send_telegram: bool = True,
+        send_telegram: bool = False,
     ) -> Dict[str, Any]:
         """Executes a complete lifecycle + LangGraph evaluation pass for one (symbol, horizon)."""
+        send_telegram = False  # Academic project: external notifications disabled.
         tf_spec = self.HORIZON_TIMEFRAMES[horizon]
         entry_tf = tf_spec["entry_tf"]
         htf = tf_spec["htf"]
@@ -206,7 +213,7 @@ class LiveMultiHorizonScanner:
 
         trainer = self.orchestrator.engine.ml_agent.trainer
         if not trainer.get_model_path(symbol, horizon).exists():
-            trainer.train_horizon_model(symbol, horizon, feat_entry)
+            trainer.train_horizon_model(symbol, horizon, df_entry)
 
         latest_bar = feat_entry.iloc[-1]
         c_high = float(latest_bar["high"])
@@ -302,7 +309,7 @@ class LiveMultiHorizonScanner:
         horizons: Optional[List[str]] = None,
         fetch_live: bool = True,
         use_llm_debate: bool = False,
-        send_telegram: bool = True,
+        send_telegram: bool = False,
     ) -> Dict[str, Any]:
         """
         Scans all configured symbols across all 3 horizons (`scalp`, `intraday`, `swing`),
@@ -360,7 +367,7 @@ async def _demo_scanner():
     state = await scanner.run_full_scan_cycle(
         fetch_live=False,
         use_llm_debate=False,
-        send_telegram=True,
+        send_telegram=False,
     )
     print(f"\nScan Complete! State cached at: {scanner.state_cache_path}")
     print("-" * 82)

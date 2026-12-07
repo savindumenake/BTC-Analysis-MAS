@@ -224,6 +224,8 @@ async def get_platform_state(
     force_refresh: bool = Query(False)
 ) -> Dict[str, Any]:
     """Return multi-horizon scanner state."""
+    if not scanner.state_cache_path.exists() and not force_refresh:
+        raise HTTPException(status_code=503, detail="No market scan yet. Run Live Rescan to initialize public market data.")
     if (
         force_refresh
         or not scanner.state_cache_path.exists()
@@ -267,9 +269,9 @@ async def trigger_live_scan(
         )
     ),
     send_telegram: bool = Query(
-        True,
+        False,
         description=(
-            "Send Telegram alerts on new qualifying trades"
+            "Disabled in this academic version"
         )
     ),
 ) -> Dict[str, Any]:
@@ -548,8 +550,7 @@ async def serve_frontend_routes(frontend_path: str):
 if __name__ == "__main__":
     print("\n" + "=" * 78)
     print(
-        " NEURALPULSE QUANT AI — "
-        "COMMERCIAL SAAS WEB PLATFORM STARTING"
+        " BTC ANALYSIS MAS — ACADEMIC DASHBOARD STARTING"
     )
     print(
         " Live Web Terminal: "
